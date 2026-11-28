@@ -58,6 +58,16 @@ function setParam(url, k, v) {
   return url + (url.indexOf("?") > -1 ? "&" : "?") + k + "=" + encodeURIComponent(v)
 }
 
+/* ---------------- 验证探针（由 verify.js 写入） ---------------- */
+function probeData() {
+  try { return JSON.parse(Keychain.get("dygear_probe") || "{}") || {} } catch (e) { return {} }
+}
+function probeN() { return probeData().n || 0 }
+function probeLog() {
+  const l = probeData().list || []
+  return l.length ? l.join("\n") : "还没有探针记录：把规则确认加上 http-response 后再刷抖音"
+}
+
 /* ---------------- 面板 HTML ---------------- */
 function panel() {
   const d = AWS.read()
@@ -93,6 +103,9 @@ pre{margin:0;padding:12px 16px;background:#0a0a0c;color:#8d8d96;font:11px/1.6 ui
 <h4>开关</h4>
 <div class="sw"><span>机型伪装（iPhone 上报安卓机型）</span>${sw(d.fake, '/fake')}</div>
 <div class="sw"><span>抖音内悬浮按钮</span>${sw(d.btn, '/btn')}</div>
+<h4>验证探针（装了 verify.js 才有数据）</h4>
+<div class="sw"><span>探针请求数</span><b id="pn">__PN__</b></div>
+<pre id="probe">__PROBE__</pre>
 <h4>命中日志</h4>
 <pre>${d.logs.join("\n") || "暂无记录，打开抖音刷几条视频看看"}</pre>
 <div class="foot"><a href="/clr" onclick="go('/clr');return false">清空日志</a><a href="/why" onclick="go('/why');return false">为什么没效果</a></div>
@@ -137,7 +150,7 @@ function main() {
   }
   if (req && (path === "/" || path === "")) {
     return $done({
-      body: panel(),
+      body: panel().replace("__PN__", String(probeN())).replace("__PROBE__", probeLog()),
       headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }
     })
   }
