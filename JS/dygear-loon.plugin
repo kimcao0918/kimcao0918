@@ -1,0 +1,12 @@
+#!name=抖音画质解锁（DYGear · Loon 版）
+#!desc=抖音/抖音精选/极速版一个小插件，把内部 22 档画质（原画 4K / 4K 120fps / 8K / HDR / 2K / 1440P / 1080P …）露出来，选择写进接口参数并记住。纯 Loon 实现，不用越狱、不用 Root。画质上限由视频源决定。
+#!author=Minis
+
+[Script]
+# ↓↓ 把下面两行里的 <你>/<仓库> 换成你自己的 GitHub raw 地址（或任意能直接下载到 js 的直链）
+DYGear 核心 = type=http-request, pattern=^https?:\/\/([\w-]+\.)*(snssdk\.com|amemv\.com|douyin\.com|douyinpic\.com|douyinvod\.com|douyincdn\.com)\/, script-path=https://raw.githubusercontent.com/kimcao0918/kimcao0918/refs/heads/main/JS/douyin-gear.js, script-update-interval=0, requires-body=false, tag=DYGear
+DYGear 面板 = type=http-request, pattern=^http:\/\/aws\.local\/, script-path=https://raw.githubusercontent.com/kimcao0918/kimcao0918/refs/heads/main/JS/douyin-gear.js, script-update-interval=0, tag=DYGear-面板
+
+[MITM]
+hostname = %APPEND% aweme.snssdk.com, aweme-hl.snssdk.com, aweme-lq.snssdk.com, api.snssdk.com, api.amemv.com, api-amemv.snssdk.com, api5-normal-lf.amemv.com, api5-normal-c-lq.amemv.com, api5-normal-hl.amemv.com, is.snssdk.com, mon.snssdk.com, log.snssdk.com, v.douyin.com, www.douyin.com, www.iesdouyin.com
+skip-server-cert-verify = true
